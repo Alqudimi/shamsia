@@ -1,0 +1,114 @@
+# أمثلة نداء API — شمسية
+# استخدم امتداد REST Client في VS Code أو أي عميل HTTP.
+# غيّر HOST و ADMIN_TOKEN حسب بيئتك.
+
+@HOST = http://localhost:3002
+@ADMIN_TOKEN = change-me-to-a-long-random-string
+
+### فحص الحيوية
+GET {{HOST}}/health
+
+### دليل الثوابت
+GET {{HOST}}/v1/meta
+
+### قائمة المدن
+GET {{HOST}}/v1/cities
+
+### ملف مدينة كامل (صنعاء)
+GET {{HOST}}/v1/cities/SANAA
+
+### تصميم نظام: منزل نموذجي في صنعاء
+POST {{HOST}}/v1/size
+Content-Type: application/json
+
+{
+  "city": "SANAA",
+  "appliances": [
+    { "applianceId": "bulb-led", "count": 6, "hoursPerDay": 5 },
+    { "applianceId": "fridge", "count": 1, "hoursPerDay": 8 },
+    { "applianceId": "fan-ceiling", "count": 3, "hoursPerDay": 6 },
+    { "applianceId": "tv-led", "count": 1, "hoursPerDay": 5 },
+    { "applianceId": "wifi-router", "count": 1, "hoursPerDay": 24 },
+    { "applianceId": "water-pump", "count": 1, "hoursPerDay": 1 }
+  ],
+  "autonomyDays": 1,
+  "panelWatt": 550,
+  "batteryType": "LITHIUM"
+}
+
+### تصميم نهاري بلا بطارية (مضخة مياه نهارًا)
+POST {{HOST}}/v1/size
+Content-Type: application/json
+
+{
+  "city": "SEIYUN",
+  "appliances": [
+    { "applianceId": "water-pump", "count": 1, "hoursPerDay": 4 },
+    { "applianceId": "bulb-led", "count": 2, "hoursPerDay": 4 }
+  ],
+  "autonomyDays": 0,
+  "panelWatt": 300
+}
+
+### تقارير التركيبات المعتمدة (كل المدن)
+GET {{HOST}}/v1/reports?limit=20
+
+### تقارير مدينة واحدة
+GET {{HOST}}/v1/reports?city=ADEN&limit=10
+
+### إرسال تقرير مجتمعي (يُراجع قبل النشر)
+POST {{HOST}}/v1/reports
+Content-Type: application/json
+
+{
+  "payload": {
+    "city": "IBB",
+    "systemKw": 3.3,
+    "batteryKwh": 5,
+    "totalCostYer": 2100000,
+    "installerName": "ورشة الأمل للطاقة",
+    "notes": "منزل طابق واحد مع مضخة."
+  },
+  "submitter": { "name": "أبو محمد" }
+}
+
+### استلام مباشر من شريك موثوق (ينشر فورًا)
+# @name ingest
+POST {{HOST}}/v1/reports/ingest
+Content-Type: application/json
+X-API-Key: skm_REPLACE_WITH_PARTNER_KEY
+
+{
+  "payload": {
+    "city": "MUKALLA",
+    "systemKw": 9.9,
+    "batteryKwh": 14,
+    "totalCostYer": 5800000,
+    "installerName": "شريك معتمد"
+  }
+}
+
+### لوحة المراجعة — كل التقارير
+GET {{HOST}}/v1/admin/reports?limit=50
+Authorization: Bearer {{ADMIN_TOKEN}}
+
+### اعتماد تقرير
+POST {{HOST}}/v1/admin/reports/REPLACE_WITH_REPORT_ID/approve
+Authorization: Bearer {{ADMIN_TOKEN}}
+Content-Type: application/json
+
+{ "note": "تم التحقق من الفاتورة" }
+
+### رفض تقرير
+POST {{HOST}}/v1/admin/reports/REPLACE_WITH_REPORT_ID/reject
+Authorization: Bearer {{ADMIN_TOKEN}}
+Content-Type: application/json
+
+{ "note": "الأرقام غير متسقة مع سعة النظام" }
+
+### إصدار مفتاح شريك موثوق
+POST {{HOST}}/v1/admin/api-keys
+Authorization: Bearer {{ADMIN_TOKEN}}
+Content-Type: application/json
+
+{ "label": "مؤسسة الشمس اليمنية — عدن" }
